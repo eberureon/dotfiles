@@ -2,19 +2,42 @@
 # Blank lines are ignored!
 
 theme = Catppuccin Frappe
-# cursor-color = "#FF8C69"
+cursor-color = "#FF8C69"
 
+# Font
 font-size = 12
 font-family = "PragmataPro Mono Bold"
 font-feature = -calt
 font-feature = -liga
 font-feature = -dlig
+
+# Window
 background-blur-radius = 20
 mouse-hide-while-typing = true
 window-decoration = true
 macos-option-as-alt = true
 window-height = 30
 window-width = 130
+# Omachy speficic
+# window-padding-x = 12
+# window-padding-y = 8
+window-theme = dark
+# macos-titlebar-style = hidden
+# window-padding-balance = true
+
+# Cursor
+cursor-style = block
+cursor-style-blink = false
+
+# Shell integration
+shell-integration = zsh
+
+# Background opacity
+background-opacity = 0.95
+
+# Misc
+copy-on-select = clipboard
+confirm-close-surface = false
 
 # Keybindings:
 # Valid modifiers are shift

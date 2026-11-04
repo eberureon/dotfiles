@@ -1,94 +1,52 @@
 {
-  description = "My nix-darwin system flake";
+  description = "Leon's nix-darwin system flake";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    nix-darwin.url = "github:LnL7/nix-darwin/master";
+
+    nix-darwin.url = "github:nix-darwin/nix-darwin/master";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
+
+    # Manages the Homebrew installation itself (adopts an existing /opt/homebrew)
+    nix-homebrew.url = "github:zhaofengli/nix-homebrew";
   };
 
-  outputs = inputs@{ self, nix-darwin, nixpkgs }:
-  let
-    configuration = { pkgs, ... }: {
-      # List packages installed in system profile. To search by name, run:
-      # $ nix-env -qaP | grep wget
-      environment.systemPackages =
-        [
-          pkgs.vim
-        ];
-      nix.settings.experimental-features = "nix-command flakes";
-      system.configurationRevision = self.rev or self.dirtyRev or null;
-      # Used for backwards compatibility, please read the changelog before changing.
-      # $ darwin-rebuild changelog
-      system.stateVersion = 6;
-      nixpkgs.hostPlatform = "aarch64-darwin";
-      # default shell on catalina
-      programs.zsh.enable = true;
-      security.pam.services.sudo_local.touchIdAuth = true;
+  outputs =
+    inputs@{
+      self,
+      nixpkgs,
+      nix-darwin,
+      nix-homebrew,
+    }:
+    let
+      system = "aarch64-darwin";
 
-      system.defaults = {
-        finder.AppleShowAllExtensions = true;
-        finder.FXPreferredViewStyle = "clmv";
-        loginwindow.LoginwindowText = "Leon E";
-        screencapture.location = "~/Pictures/screenshots";
-        screensaver.askForPasswordDelay = 10;
-        dock.tilesize = 36;
-        # dock.persistent-apps = [
-        #   { app = "/System/Applications/Launchpad.app"; }
-        #   { app = "/System/Applications/Calendar.app"; }
-        #   { app = "/Applications/Thunderbird.app"; }
-        #   { app = "/Applications/Google Chrome.app/"; }
-        #   { app = "/Applications/Zen Browser.app"; }
-        #   { app = "/System/Applications/Notes.app"; }
-        #   { app = "/Applications/Obsidian.app"; }
-        #   { app = "/Applications/Zed.app"; }
-        #   { app = "/Applications/Bitwarden.app"; }
-        #   { app = "/Applications/Zotero.app"; }
-        #   { app = "/Applications/VirtualBox.app"; }
-        #   { app = "/Applications/WezTerm.app"; }
-        #   { app = "/Applications/Spotify.app"; }
-        #   { app = "/System/Applications/System Settings.app"; }
-        # ];
+      # Every host = shared modules (./modules) + one host file (./hosts/<name>.nix)
+      mkDarwin =
+        hostModule:
+        nix-darwin.lib.darwinSystem {
+          specialArgs = { inherit inputs self; };
+          modules = [
+            nix-homebrew.darwinModules.nix-homebrew
+            ./modules
+            hostModule
+          ];
+        };
+    in
+    {
+      # Build and activate with:
+      # $ sudo darwin-rebuild switch --flake .#<name>
+      # Without `#<name>`, darwin-rebuild uses the Mac's LocalHostName.
+      darwinConfigurations = {
+        # Generic config for a fresh Mac, used by ./bootstrap.sh when no host matches
+        default = mkDarwin ./hosts/default.nix;
+        "Leons-MacBook-Pro" = mkDarwin ./hosts/leons-macbook-pro.nix;
+        "MAC001434" = mkDarwin ./hosts/mac001434.nix;
       };
 
-      # Homebrew needs to be installed on its own!
-      homebrew.enable = true;
-      homebrew.casks = [
-        "wireshark"
-        "zen-browser"
-        "google-chrome"
-        "obsidian"
-        "bitwarden"
-        "spotify"
-        "nikitabobko/tap/aerospace"
-        "font-hack-nerd-font"
-        "wezterm"
-      ];
-      homebrew.brews = [
-        "eza"
-        "zoxide"
-        "skhd"
-        "htop"
-        "lua"
-        "fzf"
-        "tree-sitter"
-        "neovim"
-        "fastfetch"
-        "jq"
-        "ripgrep"
-        "node"
-        "nvm"
-        "imagemagick"
-        "zsh-autosuggestions"
-        "zsh-syntax-highlighting"
-      ];
+      # Reuse the modules from another flake: inputs.dotfiles.darwinModules.default
+      darwinModules.default = ./modules;
+
+      formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt-rfc-style;
     };
-  in
-  {
-    # Build darwin flake using:
-    # $ darwin-rebuild build --flake .#Leons-MacBook-Pro
-    darwinConfigurations."Leons-MacBook-Pro" = nix-darwin.lib.darwinSystem {
-      modules = [ configuration ];
-    };
-  };
 }

@@ -1,0 +1,618 @@
+" ============================================================================
+"  ~/.ideavimrc - LazyVim keymaps for JetBrains IDEs (IdeaVim)
+"  Based on the official list at https://www.lazyvim.org/keymaps
+"
+"  Leader = <Space>. Descriptions and groups match LazyVim's which-key menu
+"  (needs the "Which-Key" plugin from the JetBrains Marketplace).
+"
+"  Notes:
+"  - Comments must be on their own line (IdeaVim rejects trailing comments).
+"  - IDE actions use nmap/vmap/xmap/imap, because <Action> can fail with noremap.
+"  - Run `:actionlist <text>` in the IDE to look up an action ID.
+" ============================================================================
+
+" ---------------------------------------------------------------------------
+"  Leader
+" ---------------------------------------------------------------------------
+let mapleader = " "
+let maplocalleader = "\\"
+nnoremap <Space> <Nop>
+
+" ---------------------------------------------------------------------------
+"  Options (lazyvim/config/options.lua)
+" ---------------------------------------------------------------------------
+set number
+set relativenumber
+set scrolloff=4
+set sidescrolloff=8
+set ignorecase
+set smartcase
+set incsearch
+set hlsearch
+set clipboard+=unnamedplus
+set showmode
+set visualbell
+" Let which-key wait for the next key, like LazyVim
+set notimeout
+
+" IdeaVim niceties (ideajoin = smart J)
+set ideajoin
+set ideamarks
+set idearefactormode=keep
+
+" ---------------------------------------------------------------------------
+"  Extensions (stand-ins for LazyVim plugins)
+"   which-key      -> which-key.nvim  (comment out if the plugin isn't installed)
+"   highlightedyank -> yank highlight
+"   commentary     -> gc / gcc
+"   surround       -> mini.surround (gsa/gsd/gsr below)
+"   sneak          -> flash.nvim s / S
+"   argtextobj, textobj-entire, textobj-indent -> mini.ai text objects
+" ---------------------------------------------------------------------------
+set which-key
+set highlightedyank
+set commentary
+set surround
+set sneak
+set argtextobj
+set textobj-entire
+set textobj-indent
+set matchit
+" NERDTree: Vim keys in the Project view, plus :NERDTreeToggle for <leader>e
+set NERDTree
+
+let g:WhichKey_ShowVimActions = "true"
+
+" Let IdeaVim (not the IDE) handle these keys
+sethandler <C-h> n-v:vim i:ide
+sethandler <C-j> n-v:vim i:ide
+sethandler <C-k> n-v:vim i:ide
+sethandler <C-l> n-v:vim i:ide
+sethandler <C-s> a:vim
+sethandler <C-/> a:vim
+sethandler <A-j> a:vim
+sethandler <A-k> a:vim
+sethandler <A-n> a:vim
+sethandler <A-p> a:vim
+
+" ---------------------------------------------------------------------------
+"  which-key groups (same names as LazyVim)
+" ---------------------------------------------------------------------------
+let g:WhichKeyDesc_g_tab      = "<leader><Tab> +tabs"
+let g:WhichKeyDesc_g_buffer   = "<leader>b +buffer"
+let g:WhichKeyDesc_g_code     = "<leader>c +code"
+let g:WhichKeyDesc_g_debug    = "<leader>d +debug"
+let g:WhichKeyDesc_g_file     = "<leader>f +file/find"
+let g:WhichKeyDesc_g_git      = "<leader>g +git"
+let g:WhichKeyDesc_g_hunks    = "<leader>gh +hunks"
+let g:WhichKeyDesc_g_quit     = "<leader>q +quit/session"
+let g:WhichKeyDesc_g_search   = "<leader>s +search"
+let g:WhichKeyDesc_g_noice    = "<leader>sn +noice"
+let g:WhichKeyDesc_g_test     = "<leader>t +test"
+let g:WhichKeyDesc_g_ui       = "<leader>u +ui"
+let g:WhichKeyDesc_g_windows  = "<leader>w +windows"
+let g:WhichKeyDesc_g_diag     = "<leader>x +diagnostics/quickfix"
+
+" ===========================================================================
+"  GENERAL
+" ===========================================================================
+" Windows: navigate
+nnoremap <C-h> <C-w>h
+nnoremap <C-j> <C-w>j
+nnoremap <C-k> <C-w>k
+nnoremap <C-l> <C-w>l
+
+" Windows: resize
+nmap <C-Up>    <Action>(StretchSplitToTop)
+nmap <C-Down>  <Action>(StretchSplitToBottom)
+nmap <C-Left>  <Action>(StretchSplitToLeft)
+nmap <C-Right> <Action>(StretchSplitToRight)
+
+" Move lines
+nmap <A-j> <Action>(MoveLineDown)
+nmap <A-k> <Action>(MoveLineUp)
+imap <A-j> <Action>(MoveLineDown)
+imap <A-k> <Action>(MoveLineUp)
+vmap <A-j> <Action>(MoveLineDown)
+vmap <A-k> <Action>(MoveLineUp)
+
+" Move the highlighted block with J / K in visual mode (your own mapping,
+" not a LazyVim default). Uses the IDE action so the selection stays active.
+xmap J <Action>(MoveLineDown)
+xmap K <Action>(MoveLineUp)
+
+" Buffers (editor tabs)
+nmap <S-h> <Action>(PreviousTab)
+nmap <S-l> <Action>(NextTab)
+nmap [b    <Action>(PreviousTab)
+nmap ]b    <Action>(NextTab)
+nmap <leader>bb <Action>(Switcher)
+let g:WhichKeyDesc_bb = "<leader>bb Switch to Other Buffer"
+nmap <leader>` <Action>(Switcher)
+let g:WhichKeyDesc_backtick = "<leader>` Switch to Other Buffer"
+nmap <leader>bd <Action>(CloseEditor)
+let g:WhichKeyDesc_bd = "<leader>bd Delete Buffer"
+nmap <leader>bo <Action>(CloseAllEditorsButActive)
+let g:WhichKeyDesc_bo = "<leader>bo Delete Other Buffers"
+nmap <leader>bi <Action>(CloseAllUnmodifiedEditors)
+let g:WhichKeyDesc_bi = "<leader>bi Delete Invisible Buffers"
+nmap <leader>bD <Action>(CloseEditor)
+let g:WhichKeyDesc_bD = "<leader>bD Delete Buffer and Window"
+nmap <leader>bj <Action>(Switcher)
+let g:WhichKeyDesc_bj = "<leader>bj Pick Buffer"
+nmap <leader>bl <Action>(CloseAllToTheLeft)
+let g:WhichKeyDesc_bl = "<leader>bl Delete Buffers to the Left"
+nmap <leader>br <Action>(CloseAllToTheRight)
+let g:WhichKeyDesc_br = "<leader>br Delete Buffers to the Right"
+nmap <leader>bp <Action>(PinActiveTabToggle)
+let g:WhichKeyDesc_bp = "<leader>bp Toggle Pin"
+nmap <leader>bP <Action>(CloseAllUnpinnedEditors)
+let g:WhichKeyDesc_bP = "<leader>bP Delete Non-Pinned Buffers"
+
+" Escape and clear hlsearch
+nnoremap <Esc> :nohlsearch<CR><Esc>
+nnoremap <leader>ur :nohlsearch<CR>
+let g:WhichKeyDesc_ur = "<leader>ur Redraw / Clear hlsearch / Diff Update"
+
+" Save file
+nnoremap <C-s> :w<CR>
+inoremap <C-s> <Esc>:w<CR>
+xnoremap <C-s> <Esc>:w<CR>
+
+" Better indenting
+vnoremap < <gv
+vnoremap > >gv
+
+" Keywordprg
+nmap <leader>K <Action>(QuickJavaDoc)
+let g:WhichKeyDesc_K = "<leader>K Keywordprg"
+
+" Add comment below / above
+nmap gco ox<Esc>gccA<BS>
+nmap gcO Ox<Esc>gccA<BS>
+
+" Lazy -> IDE plugin settings
+nmap <leader>l <Action>(ShowSettings)
+let g:WhichKeyDesc_l = "<leader>l Lazy"
+
+" LazyVim changelog -> IDE What's New
+nmap <leader>L <Action>(WhatsNewAction)
+let g:WhichKeyDesc_L = "<leader>L LazyVim Changelog"
+
+" New file
+nmap <leader>fn <Action>(NewFile)
+let g:WhichKeyDesc_fn = "<leader>fn New File"
+
+" Quickfix / location list
+nmap <leader>xl <Action>(ActivateFindToolWindow)
+let g:WhichKeyDesc_xl = "<leader>xl Location List"
+nmap <leader>xq <Action>(ActivateFindToolWindow)
+let g:WhichKeyDesc_xq = "<leader>xq Quickfix List"
+nmap [q <Action>(PreviousOccurence)
+nmap ]q <Action>(NextOccurence)
+
+" Format
+nmap <leader>cf <Action>(ReformatCode)
+xmap <leader>cf <Action>(ReformatCode)
+let g:WhichKeyDesc_cf = "<leader>cf Format"
+nmap <leader>cF <Action>(ReformatCode)
+xmap <leader>cF <Action>(ReformatCode)
+let g:WhichKeyDesc_cF = "<leader>cF Format Injected Langs"
+
+" Diagnostics
+nmap <leader>cd <Action>(ShowErrorDescription)
+let g:WhichKeyDesc_cd = "<leader>cd Line Diagnostics"
+nmap ]d <Action>(GotoNextError)
+nmap [d <Action>(GotoPreviousError)
+nmap ]e <Action>(GotoNextError)
+nmap [e <Action>(GotoPreviousError)
+nmap ]w <Action>(GotoNextError)
+nmap [w <Action>(GotoPreviousError)
+
+" UI toggles
+nnoremap <leader>uw :set wrap!<CR>
+let g:WhichKeyDesc_uw = "<leader>uw Toggle Wrap"
+nnoremap <leader>uL :set relativenumber!<CR>
+let g:WhichKeyDesc_uL = "<leader>uL Toggle Relative Number"
+nnoremap <leader>ul :set number!<CR>
+let g:WhichKeyDesc_ul = "<leader>ul Toggle Line Numbers"
+nmap <leader>ub <Action>(QuickChangeScheme)
+let g:WhichKeyDesc_ub = "<leader>ub Toggle Dark Background"
+nmap <leader>ug <Action>(EditorToggleShowIndentLines)
+let g:WhichKeyDesc_ug = "<leader>ug Toggle Indent Guides"
+nmap <leader>uh <Action>(ToggleInlayHintsGloballyAction)
+let g:WhichKeyDesc_uh = "<leader>uh Toggle Inlay Hints"
+nmap <leader>ud <Action>(ActivateProblemsViewToolWindow)
+let g:WhichKeyDesc_ud = "<leader>ud Toggle Diagnostics"
+
+" Git
+nmap <leader>gL <Action>(Vcs.Show.Log)
+let g:WhichKeyDesc_gL = "<leader>gL Git Log (cwd)"
+nmap <leader>gb <Action>(Annotate)
+let g:WhichKeyDesc_gb = "<leader>gb Git Blame Line"
+nmap <leader>gf <Action>(Vcs.ShowTabbedFileHistory)
+let g:WhichKeyDesc_gf = "<leader>gf Git Current File History"
+nmap <leader>gl <Action>(Vcs.Show.Log)
+let g:WhichKeyDesc_gl = "<leader>gl Git Log"
+nmap <leader>gB <Action>(Github.Open.In.Browser)
+xmap <leader>gB <Action>(Github.Open.In.Browser)
+let g:WhichKeyDesc_gB = "<leader>gB Git Browse (open)"
+nmap <leader>gg <Action>(ActivateVersionControlToolWindow)
+let g:WhichKeyDesc_gg = "<leader>gg Lazygit (Root Dir)"
+nmap <leader>gG <Action>(ActivateVersionControlToolWindow)
+let g:WhichKeyDesc_gG = "<leader>gG Lazygit (cwd)"
+
+" Quit
+nmap <leader>qq <Action>(Exit)
+let g:WhichKeyDesc_qq = "<leader>qq Quit All"
+
+" Terminal
+nmap <leader>ft <Action>(ActivateTerminalToolWindow)
+let g:WhichKeyDesc_ft = "<leader>ft Terminal (Root Dir)"
+nmap <leader>fT <Action>(ActivateTerminalToolWindow)
+let g:WhichKeyDesc_fT = "<leader>fT Terminal (cwd)"
+nmap <C-/> <Action>(ActivateTerminalToolWindow)
+
+" Windows
+nmap <leader>- <Action>(SplitHorizontally)
+let g:WhichKeyDesc_minus = "<leader>- Split Window Below"
+nmap <leader>\| <Action>(SplitVertically)
+let g:WhichKeyDesc_bar = "<leader>| Split Window Right"
+nmap <leader>wd <Action>(Unsplit)
+let g:WhichKeyDesc_wd = "<leader>wd Delete Window"
+nmap <leader>wm <Action>(HideAllWindows)
+let g:WhichKeyDesc_wm = "<leader>wm Toggle Zoom Mode"
+nmap <leader>uZ <Action>(HideAllWindows)
+let g:WhichKeyDesc_uZ = "<leader>uZ Toggle Zoom Mode"
+nmap <leader>uz <Action>(ToggleZenMode)
+let g:WhichKeyDesc_uz = "<leader>uz Toggle Zen Mode"
+" <leader>w = the <C-w> window commands, mapped straight to IDE actions
+" Split / close
+nmap <leader>wv <Action>(SplitVertically)
+let g:WhichKeyDesc_wv = "<leader>wv Split Window Right"
+nmap <leader>ws <Action>(SplitHorizontally)
+let g:WhichKeyDesc_ws = "<leader>ws Split Window Below"
+nmap <leader>wc <Action>(Unsplit)
+let g:WhichKeyDesc_wc = "<leader>wc Close Window"
+nmap <leader>wq <Action>(Unsplit)
+let g:WhichKeyDesc_wq = "<leader>wq Quit Window"
+nmap <leader>wo <Action>(UnsplitAll)
+let g:WhichKeyDesc_wo = "<leader>wo Close All Other Windows"
+" Move between windows
+nnoremap <leader>wh <C-w>h
+let g:WhichKeyDesc_wh = "<leader>wh Go to Left Window"
+nnoremap <leader>wj <C-w>j
+let g:WhichKeyDesc_wj = "<leader>wj Go to Lower Window"
+nnoremap <leader>wk <C-w>k
+let g:WhichKeyDesc_wk = "<leader>wk Go to Upper Window"
+nnoremap <leader>wl <C-w>l
+let g:WhichKeyDesc_wl = "<leader>wl Go to Right Window"
+nmap <leader>ww <Action>(NextSplitter)
+let g:WhichKeyDesc_ww = "<leader>ww Switch Windows"
+" Resize
+nmap <leader>w+ <Action>(StretchSplitToTop)
+let g:WhichKeyDesc_wplus = "<leader>w+ Increase Height"
+nmap <leader>w- <Action>(StretchSplitToBottom)
+let g:WhichKeyDesc_wminus = "<leader>w- Decrease Height"
+nmap <leader>w> <Action>(StretchSplitToRight)
+let g:WhichKeyDesc_wgt = "<leader>w> Increase Width"
+nmap <leader>w< <Action>(StretchSplitToLeft)
+let g:WhichKeyDesc_wlt = "<leader>w< Decrease Width"
+" Maximize (toggles back on second press)
+nmap <leader>w\| <Action>(MaximizeEditorInSplit)
+let g:WhichKeyDesc_wbar = "<leader>w| Max Out the Width"
+nmap <leader>w_ <Action>(MaximizeEditorInSplit)
+let g:WhichKeyDesc_wunder = "<leader>w_ Max Out the Height"
+nmap <leader>w= <Action>(MaximizeEditorInSplit)
+let g:WhichKeyDesc_wequal = "<leader>w= Equally High and Wide"
+
+" Tabs: JetBrains has no Vim tab pages, so these use editor-tab equivalents
+nmap <leader><Tab>l <Action>(GoToLastTab)
+let g:WhichKeyDesc_tab_l = "<leader><Tab>l Last Tab"
+nmap <leader><Tab>o <Action>(CloseAllEditorsButActive)
+let g:WhichKeyDesc_tab_o = "<leader><Tab>o Close Other Tabs"
+nmap <leader><Tab>f <Action>(GoToTab1)
+let g:WhichKeyDesc_tab_f = "<leader><Tab>f First Tab"
+nmap <leader><Tab>] <Action>(NextTab)
+let g:WhichKeyDesc_tab_next = "<leader><Tab>] Next Tab"
+nmap <leader><Tab>[ <Action>(PreviousTab)
+let g:WhichKeyDesc_tab_prev = "<leader><Tab>[ Previous Tab"
+nmap <leader><Tab>d <Action>(CloseEditor)
+let g:WhichKeyDesc_tab_d = "<leader><Tab>d Close Tab"
+
+" ===========================================================================
+"  LSP
+" ===========================================================================
+nmap <leader>cl <Action>(ShowSettings)
+let g:WhichKeyDesc_cl = "<leader>cl Lsp Info"
+nmap gd <Action>(GotoDeclaration)
+nmap gr <Action>(ShowUsages)
+nmap gI <Action>(GotoImplementation)
+nmap gy <Action>(GotoTypeDeclaration)
+nmap gD <Action>(GotoDeclaration)
+nmap K  <Action>(QuickJavaDoc)
+nmap gK <Action>(ParameterInfo)
+imap <C-k> <Action>(ParameterInfo)
+nmap <leader>ca <Action>(ShowIntentionActions)
+xmap <leader>ca <Action>(ShowIntentionActions)
+let g:WhichKeyDesc_ca = "<leader>ca Code Action"
+nmap <leader>cR <Action>(RenameFile)
+let g:WhichKeyDesc_cR = "<leader>cR Rename File"
+nmap <leader>cr <Action>(RenameElement)
+let g:WhichKeyDesc_cr = "<leader>cr Rename"
+nmap <leader>cA <Action>(Refactorings.QuickListPopupAction)
+let g:WhichKeyDesc_cA = "<leader>cA Source Action"
+nmap <leader>co <Action>(OptimizeImports)
+let g:WhichKeyDesc_co = "<leader>co Organize Imports"
+nmap ]] <Action>(GotoNextElementUnderCaretUsage)
+nmap [[ <Action>(GotoPrevElementUnderCaretUsage)
+nmap <A-n> <Action>(GotoNextElementUnderCaretUsage)
+nmap <A-p> <Action>(GotoPrevElementUnderCaretUsage)
+nmap gai <Action>(CallHierarchy)
+nmap gao <Action>(CallHierarchy)
+nmap <leader>ss <Action>(FileStructurePopup)
+let g:WhichKeyDesc_ss = "<leader>ss LSP Symbols"
+nmap <leader>sS <Action>(GotoSymbol)
+let g:WhichKeyDesc_sS = "<leader>sS LSP Workspace Symbols"
+nmap <leader>cm <Action>(ShowSettings)
+let g:WhichKeyDesc_cm = "<leader>cm Mason"
+
+" ===========================================================================
+"  FLASH (sneak) / treesitter selection
+" ===========================================================================
+nmap <C-Space> <Action>(EditorSelectWord)
+xmap <C-Space> <Action>(EditorSelectWord)
+
+" ===========================================================================
+"  SEARCH & REPLACE (grug-far)
+" ===========================================================================
+nmap <leader>sr <Action>(ReplaceInPath)
+xmap <leader>sr <Action>(ReplaceInPath)
+let g:WhichKeyDesc_sr = "<leader>sr Search and Replace"
+
+" ===========================================================================
+"  NOICE / NOTIFICATIONS
+" ===========================================================================
+nmap <leader>sna <Action>(ActivateNotificationsToolWindow)
+let g:WhichKeyDesc_sna = "<leader>sna Noice All"
+nmap <leader>snd <Action>(ClearAllNotifications)
+let g:WhichKeyDesc_snd = "<leader>snd Dismiss All"
+nmap <leader>snh <Action>(ActivateNotificationsToolWindow)
+let g:WhichKeyDesc_snh = "<leader>snh Noice History"
+nmap <leader>snl <Action>(ActivateNotificationsToolWindow)
+let g:WhichKeyDesc_snl = "<leader>snl Noice Last Message"
+nmap <leader>snt <Action>(ActivateNotificationsToolWindow)
+let g:WhichKeyDesc_snt = "<leader>snt Noice Picker (Telescope/FzfLua)"
+nmap <leader>n <Action>(ActivateNotificationsToolWindow)
+let g:WhichKeyDesc_n = "<leader>n Notification History"
+nmap <leader>un <Action>(ClearAllNotifications)
+let g:WhichKeyDesc_un = "<leader>un Dismiss All Notifications"
+
+" ===========================================================================
+"  SESSIONS (persistence) -> recent projects
+" ===========================================================================
+nmap <leader>qs <Action>(ManageRecentProjects)
+let g:WhichKeyDesc_qs = "<leader>qs Restore Session"
+nmap <leader>ql <Action>(ManageRecentProjects)
+let g:WhichKeyDesc_ql = "<leader>ql Restore Last Session"
+nmap <leader>qS <Action>(ManageRecentProjects)
+let g:WhichKeyDesc_qS = "<leader>qS Select Session"
+
+" ===========================================================================
+"  PICKER (snacks.nvim)
+" ===========================================================================
+nmap <leader><Space> <Action>(GotoFile)
+let g:WhichKeyDesc_space = "<leader><Space> Find Files (Root Dir)"
+nmap <leader>, <Action>(RecentFiles)
+let g:WhichKeyDesc_comma = "<leader>, Buffers"
+nmap <leader>. <Action>(NewScratchFile)
+let g:WhichKeyDesc_dot = "<leader>. Toggle Scratch Buffer"
+nmap <leader>S <Action>(Scratch.ShowFilesPopup)
+let g:WhichKeyDesc_S = "<leader>S Select Scratch Buffer"
+nmap <leader>/ <Action>(FindInPath)
+let g:WhichKeyDesc_slash = "<leader>/ Grep (Root Dir)"
+nmap <leader>: <Action>(GotoAction)
+let g:WhichKeyDesc_colon = "<leader>: Command History"
+
+" Explorer
+" <leader>e opens the Project view, or hides it if it's already open.
+" <leader>E opens it with the current file revealed.
+" Inside the Project view press q to hide it again (NERDTree key).
+nnoremap <leader>e :NERDTreeToggle<CR>
+let g:WhichKeyDesc_e = "<leader>e Explorer (root dir)"
+nnoremap <leader>E :NERDTreeFind<CR>
+let g:WhichKeyDesc_E = "<leader>E Explorer (cwd)"
+nnoremap <leader>fe :NERDTreeToggle<CR>
+let g:WhichKeyDesc_fe = "<leader>fe Explorer (root dir)"
+nnoremap <leader>fE :NERDTreeFind<CR>
+let g:WhichKeyDesc_fE = "<leader>fE Explorer (cwd)"
+
+" Find
+nmap <leader>fb <Action>(RecentFiles)
+let g:WhichKeyDesc_fb = "<leader>fb Buffers"
+nmap <leader>fB <Action>(RecentFiles)
+let g:WhichKeyDesc_fB = "<leader>fB Buffers (all)"
+nnoremap <leader>fc :e ~/.ideavimrc<CR>
+let g:WhichKeyDesc_fc = "<leader>fc Find Config File"
+nmap <leader>ff <Action>(GotoFile)
+let g:WhichKeyDesc_ff = "<leader>ff Find Files (Root Dir)"
+nmap <leader>fF <Action>(GotoFile)
+let g:WhichKeyDesc_fF = "<leader>fF Find Files (cwd)"
+nmap <leader>fg <Action>(GotoFile)
+let g:WhichKeyDesc_fg = "<leader>fg Find Files (git-files)"
+nmap <leader>fp <Action>(ManageRecentProjects)
+let g:WhichKeyDesc_fp = "<leader>fp Projects"
+nmap <leader>fr <Action>(RecentFiles)
+let g:WhichKeyDesc_fr = "<leader>fr Recent"
+nmap <leader>fR <Action>(RecentChangedFiles)
+let g:WhichKeyDesc_fR = "<leader>fR Recent (cwd)"
+
+" Git
+nmap <leader>gd <Action>(Compare.SameVersion)
+let g:WhichKeyDesc_gd = "<leader>gd Git Diff (hunks)"
+nmap <leader>gD <Action>(Git.CompareWithBranch)
+let g:WhichKeyDesc_gD = "<leader>gD Git Diff (origin)"
+nmap <leader>gp <Action>(Github.View.Pull.Request)
+let g:WhichKeyDesc_gp = "<leader>gp GitHub Pull Requests (open)"
+nmap <leader>gP <Action>(Github.View.Pull.Request)
+let g:WhichKeyDesc_gP = "<leader>gP GitHub Pull Requests (all)"
+nmap <leader>gs <Action>(ActivateCommitToolWindow)
+let g:WhichKeyDesc_gs = "<leader>gs Git Status"
+nmap <leader>gS <Action>(Vcs.Show.Shelf)
+let g:WhichKeyDesc_gS = "<leader>gS Git Stash"
+
+" Hunks (gitsigns)
+nmap ]h <Action>(VcsShowNextChangeMarker)
+nmap [h <Action>(VcsShowPrevChangeMarker)
+nmap <leader>ghp <Action>(VcsShowCurrentChangeMarker)
+let g:WhichKeyDesc_ghp = "<leader>ghp Preview Hunk Inline"
+nmap <leader>ghr <Action>(Vcs.RollbackChangedLines)
+let g:WhichKeyDesc_ghr = "<leader>ghr Reset Hunk"
+nmap <leader>ghb <Action>(Annotate)
+let g:WhichKeyDesc_ghb = "<leader>ghb Blame Line"
+nmap <leader>ghd <Action>(Compare.SameVersion)
+let g:WhichKeyDesc_ghd = "<leader>ghd Diff This"
+
+" Search
+nnoremap <leader>s" :registers<CR>
+let g:WhichKeyDesc_s_quote = "<leader>s\" Registers"
+nnoremap <leader>s/ :history /<CR>
+let g:WhichKeyDesc_s_slash = "<leader>s/ Search History"
+nmap <leader>sb <Action>(Find)
+let g:WhichKeyDesc_sb = "<leader>sb Buffer Lines"
+nmap <leader>sB <Action>(FindInPath)
+let g:WhichKeyDesc_sB = "<leader>sB Grep Open Buffers"
+nnoremap <leader>sc :history :<CR>
+let g:WhichKeyDesc_sc = "<leader>sc Command History"
+nmap <leader>sC <Action>(GotoAction)
+let g:WhichKeyDesc_sC = "<leader>sC Commands"
+nmap <leader>sd <Action>(ActivateProblemsViewToolWindow)
+let g:WhichKeyDesc_sd = "<leader>sd Diagnostics"
+nmap <leader>sD <Action>(ActivateProblemsViewToolWindow)
+let g:WhichKeyDesc_sD = "<leader>sD Buffer Diagnostics"
+nmap <leader>sg <Action>(FindInPath)
+let g:WhichKeyDesc_sg = "<leader>sg Grep (Root Dir)"
+nmap <leader>sG <Action>(FindInPath)
+let g:WhichKeyDesc_sG = "<leader>sG Grep (cwd)"
+" Not a LazyVim default (it comes from kickstart.nvim), added on request
+nmap <leader>sf <Action>(GotoFile)
+let g:WhichKeyDesc_sf = "<leader>sf Search Files"
+nmap <leader>sh <Action>(HelpTopics)
+let g:WhichKeyDesc_sh = "<leader>sh Help Pages"
+nmap <leader>sj <Action>(RecentLocations)
+let g:WhichKeyDesc_sj = "<leader>sj Jumps"
+nnoremap <leader>sk :map<CR>
+let g:WhichKeyDesc_sk = "<leader>sk Keymaps"
+nmap <leader>sl <Action>(ActivateFindToolWindow)
+let g:WhichKeyDesc_sl = "<leader>sl Location List"
+nmap <leader>sm <Action>(ShowBookmarks)
+let g:WhichKeyDesc_sm = "<leader>sm Marks"
+nmap <leader>sq <Action>(ActivateFindToolWindow)
+let g:WhichKeyDesc_sq = "<leader>sq Quickfix List"
+nmap <leader>sR <Action>(FindInPath)
+let g:WhichKeyDesc_sR = "<leader>sR Resume"
+nmap <leader>su <Action>(LocalHistory.ShowHistory)
+let g:WhichKeyDesc_su = "<leader>su Undotree"
+nmap <leader>sw <Action>(FindInPath)
+xmap <leader>sw <Action>(FindInPath)
+let g:WhichKeyDesc_sw = "<leader>sw Visual selection or word (Root Dir)"
+nmap <leader>sW <Action>(FindInPath)
+xmap <leader>sW <Action>(FindInPath)
+let g:WhichKeyDesc_sW = "<leader>sW Visual selection or word (cwd)"
+nmap <leader>uC <Action>(QuickChangeScheme)
+let g:WhichKeyDesc_uC = "<leader>uC Colorschemes"
+
+" ===========================================================================
+"  TODO COMMENTS
+" ===========================================================================
+nmap <leader>st <Action>(ActivateTODOToolWindow)
+let g:WhichKeyDesc_st = "<leader>st Todo"
+nmap <leader>sT <Action>(ActivateTODOToolWindow)
+let g:WhichKeyDesc_sT = "<leader>sT Todo/Fix/Fixme"
+nmap <leader>xt <Action>(ActivateTODOToolWindow)
+let g:WhichKeyDesc_xt = "<leader>xt Todo (Trouble)"
+nmap <leader>xT <Action>(ActivateTODOToolWindow)
+let g:WhichKeyDesc_xT = "<leader>xT Todo/Fix/Fixme (Trouble)"
+
+" ===========================================================================
+"  TROUBLE
+" ===========================================================================
+nmap <leader>cs <Action>(ActivateStructureToolWindow)
+let g:WhichKeyDesc_cs = "<leader>cs Symbols (Trouble)"
+nmap <leader>cS <Action>(ShowUsages)
+let g:WhichKeyDesc_cS = "<leader>cS LSP references/definitions/... (Trouble)"
+nmap <leader>xL <Action>(ActivateFindToolWindow)
+let g:WhichKeyDesc_xL = "<leader>xL Location List (Trouble)"
+nmap <leader>xQ <Action>(ActivateFindToolWindow)
+let g:WhichKeyDesc_xQ = "<leader>xQ Quickfix List (Trouble)"
+nmap <leader>xx <Action>(ActivateProblemsViewToolWindow)
+let g:WhichKeyDesc_xx = "<leader>xx Diagnostics (Trouble)"
+nmap <leader>xX <Action>(ActivateProblemsViewToolWindow)
+let g:WhichKeyDesc_xX = "<leader>xX Buffer Diagnostics (Trouble)"
+
+" ===========================================================================
+"  which-key
+" ===========================================================================
+nnoremap <leader>? :map <leader><CR>
+let g:WhichKeyDesc_question = "<leader>? Buffer Keymaps (which-key)"
+
+" ===========================================================================
+"  EXTRA: mini.surround
+" ===========================================================================
+nmap gsa <Plug>YSurround
+xmap gsa <Plug>VSurround
+nmap gsd <Plug>DSurround
+nmap gsr <Plug>CSurround
+
+" ===========================================================================
+"  EXTRA: dap.core
+" ===========================================================================
+nmap <leader>da <Action>(ChooseDebugConfiguration)
+let g:WhichKeyDesc_da = "<leader>da Run with Args"
+nmap <leader>db <Action>(ToggleLineBreakpoint)
+let g:WhichKeyDesc_db = "<leader>db Toggle Breakpoint"
+nmap <leader>dB <Action>(AddConditionalBreakpoint)
+let g:WhichKeyDesc_dB = "<leader>dB Breakpoint Condition"
+nmap <leader>dc <Action>(Resume)
+let g:WhichKeyDesc_dc = "<leader>dc Run/Continue"
+nmap <leader>dC <Action>(RunToCursor)
+let g:WhichKeyDesc_dC = "<leader>dC Run to Cursor"
+nmap <leader>di <Action>(StepInto)
+let g:WhichKeyDesc_di = "<leader>di Step Into"
+nmap <leader>dl <Action>(Rerun)
+let g:WhichKeyDesc_dl = "<leader>dl Run Last"
+nmap <leader>do <Action>(StepOut)
+let g:WhichKeyDesc_do = "<leader>do Step Out"
+nmap <leader>dO <Action>(StepOver)
+let g:WhichKeyDesc_dO = "<leader>dO Step Over"
+nmap <leader>dP <Action>(Pause)
+let g:WhichKeyDesc_dP = "<leader>dP Pause"
+nmap <leader>dt <Action>(Stop)
+let g:WhichKeyDesc_dt = "<leader>dt Terminate"
+nmap <leader>de <Action>(EvaluateExpression)
+xmap <leader>de <Action>(EvaluateExpression)
+let g:WhichKeyDesc_de = "<leader>de Eval"
+nmap <leader>du <Action>(ActivateDebugToolWindow)
+let g:WhichKeyDesc_du = "<leader>du Dap UI"
+
+" ===========================================================================
+"  EXTRA: test.core
+" ===========================================================================
+nmap <leader>tl <Action>(Rerun)
+let g:WhichKeyDesc_tl = "<leader>tl Run Last (Neotest)"
+nmap <leader>to <Action>(ActivateRunToolWindow)
+let g:WhichKeyDesc_to = "<leader>to Show Output (Neotest)"
+nmap <leader>tO <Action>(ActivateRunToolWindow)
+let g:WhichKeyDesc_tO = "<leader>tO Toggle Output Panel (Neotest)"
+nmap <leader>tr <Action>(ContextRun)
+let g:WhichKeyDesc_tr = "<leader>tr Run Nearest (Neotest)"
+nmap <leader>ts <Action>(ActivateRunToolWindow)
+let g:WhichKeyDesc_ts = "<leader>ts Toggle Summary (Neotest)"
+nmap <leader>tS <Action>(Stop)
+let g:WhichKeyDesc_tS = "<leader>tS Stop (Neotest)"
+nmap <leader>tt <Action>(RunClass)
+let g:WhichKeyDesc_tt = "<leader>tt Run File (Neotest)"
+nmap <leader>tT <Action>(RunClass)
+let g:WhichKeyDesc_tT = "<leader>tT Run All Test Files (Neotest)"
+nmap <leader>td <Action>(ContextDebug)
+let g:WhichKeyDesc_td = "<leader>td Debug Nearest"

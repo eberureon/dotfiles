@@ -74,3 +74,6 @@
   added = green
   changed = yellow
   untracked = red
+; Example for custom git config
+; [includeIf "gitdir:~/Documents/workspace/private/"]
+;   path = ~/.gitconfig-private
